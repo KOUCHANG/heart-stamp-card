@@ -432,7 +432,7 @@ export default function StampCardApp() {
       </header>
       <section className="workspace" aria-label="100スタンプカード編集">
         <div className="status-row"><div className="count"><strong>{totalStamps}</strong><span> / {MAX_STAMPS}</span></div><p aria-live="polite">{message}</p></div>
-        <label className="name-field"><span>お名前</span><input ref={nameRef} type="text" value={name} maxLength={20} placeholder="例：こうちゃん" disabled={!isAdmin}
+        <label className="name-field"><span>お名前</span><input ref={nameRef} type="text" value={name} maxLength={20} placeholder="例：とと" disabled={!isAdmin}
           onChange={(event) => { setName(event.target.value); setDirty((items) => items.map((_, index) => pages[index].stamps.length ? true : items[index])); }}
           onFocus={() => setMessage("各カードの「お嬢様」の左側へ右揃えで表示します")} /><small>6枚共通。長い場合は2行になります</small></label>
         <nav className="page-tabs" aria-label="独立したカード画像">
