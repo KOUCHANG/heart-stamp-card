@@ -280,23 +280,24 @@ export default function StampCardApp() {
   const [dirty, setDirty] = useState(() => PAGES.map(() => false));
   const [rendered, setRendered] = useState("");
   const [draft, setDraft] = useState<Stamp | null>(null);
+  const [selectingPosition, setSelectingPosition] = useState(false);
   const [date, setDate] = useState(today());
   const [message, setMessage] = useState("カードを選び、お名前を入力してスタンプを押してください");
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<PageState[]>([]);
   const [access, setAccess] = useState<"checking" | "admin" | "viewer">("checking");
   const cardRef = useRef<HTMLDivElement>(null);
+  const placementPanelRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
-  const dragging = useRef(false);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const key = new URLSearchParams(location.hash.replace(/^#/, "")).get("admin") || new URLSearchParams(location.search).get("admin");
-    if (!key) { setAccess("viewer"); setMessage("閲覧モードです。スタンプの追加には管理用URLが必要です"); return; }
-    sha256(key).then((hash) => {
-      const authorized = hash === ADMIN_KEY_HASH;
+    sha256(key ?? "").then((hash) => {
+      const authorized = Boolean(key) && hash === ADMIN_KEY_HASH;
       setAccess(authorized ? "admin" : "viewer");
-      setMessage(authorized ? "管理モードです。6枚はそれぞれ独立して保存・読込できます" : "管理キーが違います。閲覧モードで開いています");
+      setMessage(authorized ? "管理モードです。6枚はそれぞれ独立して保存・読込できます" : key ? "管理キーが違います。閲覧モードで開いています" : "閲覧モードです。スタンプの追加には管理用URLが必要です");
     });
   }, []);
 
@@ -311,8 +312,6 @@ export default function StampCardApp() {
     return () => { active = false; };
   }, [activePage, activeState, name]);
 
-  useEffect(() => { setDraft(null); setHistory([]); }, [activePage]);
-
   const draftStyle = useMemo(() => {
     if (!draft) return undefined;
     const style = stampStyle(activeState.id, activeState.stamps.length);
@@ -325,21 +324,34 @@ export default function StampCardApp() {
     return { x: Math.max(0.065, Math.min(0.935, (clientX - rect.left) / rect.width)), y: clampToZones((clientY - rect.top) / rect.height, activeConfig.zones), date };
   }, [activeConfig.zones, date]);
 
-  const handlePointerDown = (event: React.PointerEvent) => {
+  const beginPositionSelection = () => {
     if (!isAdmin) { setMessage("このURLは閲覧専用です。管理用URLから開いてください"); return; }
     if (activeState.stamps.length >= activeConfig.capacity) { setMessage("このカードはいっぱいです。「保存して次のカードへ」を使えます"); return; }
-    const target = positionFromPointer(event.clientX, event.clientY);
-    if (!target) return;
-    dragging.current = true;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDraft(target);
-    setMessage("ドラッグ、または下の矢印で位置を微調整できます");
+    setSelectingPosition(true);
+    setMessage("カードはそのまま上下にスクロールできます。押したいハートを1回タップしてください");
+    requestAnimationFrame(() => cardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
   };
 
-  const handlePointerMove = (event: React.PointerEvent) => {
-    if (!dragging.current) return;
-    const target = positionFromPointer(event.clientX, event.clientY);
-    if (target) setDraft(target);
+  const placeDraftAt = (clientX: number, clientY: number) => {
+    const target = positionFromPointer(clientX, clientY);
+    if (!target) return;
+    setDraft(target);
+    setSelectingPosition(false);
+    setMessage("仮置きしました。矢印で微調整してから「この位置に押す」を押してください");
+    window.setTimeout(() => placementPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 320);
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!selectingPosition) return;
+    pointerStart.current = { x: event.clientX, y: event.clientY };
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!selectingPosition || !start) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+    placeDraftAt(event.clientX, event.clientY);
   };
 
   const nudge = (dx: number, dy: number) => setDraft((current) => current && ({ ...current, x: Math.max(0.065, Math.min(0.935, current.x + dx)), y: clampToZones(current.y + dy, activeConfig.zones) }));
@@ -350,6 +362,7 @@ export default function StampCardApp() {
     setPages((items) => items.map((page, index) => index === activePage ? { ...page, stamps: [...page.stamps, { ...draft, date }] } : page));
     setDirty((items) => items.map((value, index) => index === activePage ? true : value));
     setDraft(null);
+    setSelectingPosition(false);
     const filled = activeState.stamps.length + 1 >= activeConfig.capacity;
     setMessage(filled ? "このカードがいっぱいになりました。保存してから次へ進めます" : "スタンプを押しました。このカードだけ保存できます");
     navigator.vibrate?.(35);
@@ -362,6 +375,7 @@ export default function StampCardApp() {
     setHistory((items) => items.slice(0, -1));
     setDirty((items) => items.map((value, index) => index === activePage ? true : value));
     setDraft(null);
+    setSelectingPosition(false);
     setMessage("ひとつ前の状態に戻しました");
   };
 
@@ -369,13 +383,16 @@ export default function StampCardApp() {
     if (next === activePage) return;
     const wasDirty = dirty[activePage];
     setActivePage(next);
+    setDraft(null);
+    setSelectingPosition(false);
+    setHistory([]);
     setMessage(wasDirty ? `${activePage + 1}枚目の変更は画面内に保持されています。閉じる前に保存してください` : `${next + 1}枚目を表示しました`);
   };
 
   const newCard = () => {
     if (!isAdmin) return;
     if (totalStamps && !confirm("画面内の6枚をすべて新しく作り直しますか？")) return;
-    setPages(createBlankPages()); setName(""); setActivePage(0); setDirty(PAGES.map(() => false)); setHistory([]); setDraft(null);
+    setPages(createBlankPages()); setName(""); setActivePage(0); setDirty(PAGES.map(() => false)); setHistory([]); setDraft(null); setSelectingPosition(false);
     setMessage("新しい6枚セットです。まずお名前を入力してください");
     requestAnimationFrame(() => nameRef.current?.focus());
   };
@@ -394,7 +411,7 @@ export default function StampCardApp() {
       const decoded = result && decodeState(result.data);
       if (!decoded) throw new Error("この形式のカードQRを見つけられませんでした");
       setPages((items) => items.map((page, index) => index === decoded.page ? { id: decoded.id, stamps: decoded.stamps } : page));
-      setName(decoded.name); setActivePage(decoded.page); setDirty((items) => items.map((value, index) => index === decoded.page ? false : value)); setHistory([]); setDraft(null);
+      setName(decoded.name); setActivePage(decoded.page); setDirty((items) => items.map((value, index) => index === decoded.page ? false : value)); setHistory([]); setDraft(null); setSelectingPosition(false);
       setMessage(`${decoded.page + 1}枚目を読み込み、${decoded.stamps.length}個のスタンプを復元しました`);
     } catch (error) { setMessage(error instanceof Error ? error.message : "カードを読み込めませんでした"); }
     finally { setBusy(false); if (fileRef.current) fileRef.current.value = ""; }
@@ -415,7 +432,7 @@ export default function StampCardApp() {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
       setDirty((items) => items.map((value, index) => index === activePage ? false : value));
-      if (moveNext && activePage < PAGES.length - 1) { setActivePage(activePage + 1); setMessage(`${activePage + 1}枚目を保存し、${activePage + 2}枚目へ移動しました`); }
+      if (moveNext && activePage < PAGES.length - 1) { setActivePage(activePage + 1); setDraft(null); setSelectingPosition(false); setHistory([]); setMessage(`${activePage + 1}枚目を保存し、${activePage + 2}枚目へ移動しました`); }
       else setMessage(`${activePage + 1}枚目を保存・共有しました`);
     } catch (error) {
       if ((error as DOMException)?.name === "AbortError") setMessage("保存・共有をキャンセルしました");
@@ -441,17 +458,27 @@ export default function StampCardApp() {
           </button>)}
         </nav>
         <div className="page-status"><strong>{activePage + 1}枚目</strong><span>{activeConfig.label}・この画像だけ保存できます{dirty[activePage] ? "・未保存" : ""}</span></div>
-        <div className={`card-stage ${draft ? "placing" : ""} ${!isAdmin ? "locked" : ""}`} ref={cardRef} style={{ aspectRatio: `${CARD_WIDTH} / ${activeConfig.height}` }}
-          onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }}
-          role="application" aria-label={`${activePage + 1}枚目。ハート欄をタップしてスタンプ位置を選択`} aria-disabled={!isAdmin}>
+        <div className="stamp-start">
+          <button className={selectingPosition ? "active" : ""} onClick={() => {
+            if (selectingPosition) { setSelectingPosition(false); setMessage("位置選択をやめました。カードの上からでもスクロールできます"); }
+            else beginPositionSelection();
+          }} disabled={!isAdmin || activeState.stamps.length >= activeConfig.capacity}>
+            {selectingPosition ? "位置選択をやめる" : "♡ スタンプを押す位置を選ぶ"}
+          </button>
+          <small>{selectingPosition ? "スワイプはスクロール、短いタップは位置選択になります" : "カードの上からでも指で上下にスクロールできます"}</small>
+        </div>
+        <div className={`card-stage ${selectingPosition ? "selecting" : ""} ${draft ? "placing" : ""} ${!isAdmin ? "locked" : ""}`} ref={cardRef} style={{ aspectRatio: `${CARD_WIDTH} / ${activeConfig.height}` }}
+          onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => { pointerStart.current = null; }}
+          role="img" aria-label={selectingPosition ? `${activePage + 1}枚目。押したいハートを1回タップ` : `${activePage + 1}枚目。カード上をスワイプしてスクロールできます`}>
           {rendered && <img src={rendered} alt={`${activeConfig.label}、${activeState.stamps.length}個押印済み`} draggable={false} />}
           {draft && <><div className="crosshair" style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%` }} aria-hidden="true" /><div className="draft-wrap" style={draftStyle}><DraftHeart date={date} /></div></>}
         </div>
-        <div className={`placement-panel ${draft ? "visible" : ""}`} aria-hidden={!draft}>
+        <div ref={placementPanelRef} className={`placement-panel ${draft ? "visible" : ""}`} aria-hidden={!draft}>
           <div className="zoom-preview"><DraftHeart date={date} /><span>この位置に押します</span></div>
           <div className="precision-controls"><button aria-label="上に少し移動" onClick={() => nudge(0, -0.005)}>↑</button><button aria-label="左に少し移動" onClick={() => nudge(-0.005, 0)}>←</button><button aria-label="右に少し移動" onClick={() => nudge(0.005, 0)}>→</button><button aria-label="下に少し移動" onClick={() => nudge(0, 0.005)}>↓</button></div>
           <label className="date-field">日付<input type="date" value={date} onChange={(event) => { setDate(event.target.value); setDraft((value) => value && { ...value, date: event.target.value }); }} /></label>
-          <div className="confirm-actions"><button className="secondary" onClick={() => setDraft(null)}>キャンセル</button><button className="primary" onClick={commit} disabled={!date}>この位置に押す</button></div>
+          <div className="reselect-action"><button className="secondary" onClick={beginPositionSelection}>位置を選び直す</button></div>
+          <div className="confirm-actions"><button className="secondary" onClick={() => { setDraft(null); setSelectingPosition(false); }}>キャンセル</button><button className="primary" onClick={commit} disabled={!date}>この位置に押す</button></div>
         </div>
         <div className="main-actions">
           <button className="upload" onClick={() => fileRef.current?.click()} disabled={busy}><span className="action-icon">▣</span><span><strong>1枚を読み込む</strong><small>QRから該当カードを自動表示</small></span></button>
@@ -466,3 +493,4 @@ export default function StampCardApp() {
     </main>
   );
 }
+
