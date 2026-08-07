@@ -116,6 +116,20 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
 .page-status strong { font-size: 12px; }
 .page-status span { color: var(--muted); font-size: 10px; }
 
+.stamp-start { display: grid; gap: 5px; margin: 0 0 9px; }
+.stamp-start button {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #d5afc8;
+  border-radius: 13px;
+  color: var(--berry-dark);
+  background: linear-gradient(135deg, #fffafd, #f3dfeb);
+  font-size: 13px;
+  font-weight: 800;
+}
+.stamp-start button.active { color: white; border-color: #8c4f7c; background: linear-gradient(135deg, #a96391, #713b65); }
+.stamp-start small { color: var(--muted); font-size: 10px; text-align: center; line-height: 1.45; }
+
 .card-stage {
   position: relative;
   width: 100%;
@@ -124,11 +138,31 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
   overflow: hidden;
   background: #f8eaf2;
   box-shadow: 0 14px 34px rgba(83, 51, 73, .16), 0 2px 8px rgba(83, 51, 73, .08);
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
-  cursor: crosshair;
+  -webkit-user-select: none;
+  cursor: default;
 }
 .card-stage img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.card-stage.selecting { cursor: crosshair; outline: 3px solid rgba(156, 88, 136, .45); outline-offset: 3px; }
+.card-stage.selecting::before {
+  content: "押したいハートを1回タップ";
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 8px 13px;
+  border-radius: 999px;
+  color: white;
+  background: rgba(74, 40, 66, .82);
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+}
 .card-stage.locked { cursor: default; }
 .card-stage.locked::after {
   content: "閲覧専用";
@@ -179,6 +213,8 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
 .precision-controls button:nth-child(4) { grid-column: 2; grid-row: 2; }
 .date-field { display: grid; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 700; }
 .date-field input { min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 7px; color: var(--ink); background: white; }
+.reselect-action { grid-column: 1 / -1; }
+.reselect-action button { width: 100%; min-height: 38px; border-radius: 10px; font-size: 11px; font-weight: 800; }
 .confirm-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 2fr; gap: 9px; }
 .confirm-actions button { border-radius: 12px; min-height: 44px; font-weight: 800; }
 .secondary { border: 1px solid var(--line); background: white; color: var(--muted); }
@@ -226,6 +262,21 @@ footer { color: #9b8795; text-align: center; font-size: 10px; padding: 0 16px 24
   .main-actions button { padding-inline: 9px; }
 }
 
+@media (max-width: 619px) {
+  .placement-panel.visible {
+    position: sticky;
+    z-index: 12;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    padding: 10px;
+    border: 1px solid rgba(213, 175, 200, .9);
+    border-radius: 16px;
+    background: rgba(255, 253, 253, .96);
+    box-shadow: 0 10px 30px rgba(83, 51, 73, .24);
+    backdrop-filter: blur(12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
+
