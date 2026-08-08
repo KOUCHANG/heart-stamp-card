@@ -20,7 +20,7 @@ const FOOTER_HEIGHT = 300;
 const ADMIN_KEY_HASH = "56f18467e179ef65f5464e84c0c39373285a7b2d3b06454c540f52829f597171";
 
 const PAGES: PageConfig[] = [
-  { src: "card-page-1.png", height: 1401, capacity: 10, label: "No.1", nameYs: [818], zones: [[0.62, 0.89]] },
+  { src: "card-page-1.png?v=20260808-2", height: 1401, capacity: 10, label: "No.1", nameYs: [818], zones: [[0.62, 0.89]] },
   { src: "card-page-2.png", height: 1364, capacity: 20, label: "No.2–3", nameYs: [106, 800], zones: [[0.12, 0.39], [0.62, 0.89]] },
   { src: "card-page-3.png", height: 1371, capacity: 20, label: "No.4–5", nameYs: [112, 806], zones: [[0.12, 0.39], [0.62, 0.89]] },
   { src: "card-page-4.png", height: 1389, capacity: 20, label: "No.6–7", nameYs: [121, 814], zones: [[0.12, 0.4], [0.62, 0.89]] },
