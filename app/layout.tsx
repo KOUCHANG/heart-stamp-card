@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ハートスタンプカード",
-  description: "画像にハートのスタンプを押して、QRコードごと保存できるスタンプカード作成ツール。",
+  title: "TOTO IN WONDERLAND | メイドカフェメンバーシップ",
+  description: "TOTO IN WONDERLAND メイドカフェメンバーシップのスタンプカード。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -13,3 +13,4 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     </html>
   );
 }
+

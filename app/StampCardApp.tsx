@@ -444,10 +444,10 @@ export default function StampCardApp() {
   return (
     <main>
       <header className="topbar">
-        <div><p className="eyebrow">STAMP CARD MAKER</p><h1>100スタンプカード</h1></div>
+        <div><p className="eyebrow">メイドカフェメンバーシップ</p><h1>TOTO IN WONDERLAND</h1></div>
         <div className="header-actions"><span className={`mode-badge ${isAdmin ? "admin" : "viewer"}`}>{access === "checking" ? "確認中" : isAdmin ? "管理モード" : "閲覧モード"}</span><button className="text-button" onClick={newCard} disabled={!isAdmin}>新しく作る</button></div>
       </header>
-      <section className="workspace" aria-label="100スタンプカード編集">
+      <section className="workspace" aria-label="TOTO IN WONDERLAND メイドカフェメンバーシップカード編集">
         <div className="status-row"><div className="count"><strong>{totalStamps}</strong><span> / {MAX_STAMPS}</span></div><p aria-live="polite">{message}</p></div>
         <label className="name-field"><span>お名前</span><input ref={nameRef} type="text" value={name} maxLength={20} placeholder="例：とと" disabled={!isAdmin}
           onChange={(event) => { setName(event.target.value); setDirty((items) => items.map((_, index) => pages[index].stamps.length ? true : items[index])); }}
@@ -489,7 +489,6 @@ export default function StampCardApp() {
         <button className="undo" onClick={undo} disabled={!history.length}>↶ ひとつ戻す</button>
         <details><summary>6枚の運用とQRについて</summary><p>6枚は独立しています。保存画像はカード本体とQRだけのシンプルな構成です。QRには、その1枚の種類・名前・スタンプ位置・日付だけが入り、画像を読み込むと対応するカードが自動で開きます。</p></details>
       </section>
-      <footer>非公式の配信向けプロトタイプです</footer>
     </main>
   );
 }
