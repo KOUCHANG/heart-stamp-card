@@ -503,11 +503,11 @@ export default function StampCardApp() {
           {selectingPosition && <div className={`stamp-session-panel ${draft ? "has-draft" : "ready"}`}>
             {draft ? <>
               <div className="precision-controls"><button aria-label="上に少し移動" onClick={() => nudge(0, -0.005)}>↑</button><button aria-label="左に少し移動" onClick={() => nudge(-0.005, 0)}>←</button><button aria-label="右に少し移動" onClick={() => nudge(0.005, 0)}>→</button><button aria-label="下に少し移動" onClick={() => nudge(0, 0.005)}>↓</button></div>
-              <label className="date-field">日付<input type="date" value={date} onChange={(event) => { setDate(event.target.value); setDraft((value) => value && { ...value, date: event.target.value }); }} /></label>
+              <label className="date-field">日付<span className="date-input-shell"><input type="date" value={date} onChange={(event) => { setDate(event.target.value); setDraft((value) => value && { ...value, date: event.target.value }); }} /></span></label>
               <div className="confirm-actions"><button className="secondary" onClick={() => setDraft(null)}>仮置きを消す</button><button className="primary" onClick={commit} disabled={!date}>確定して次へ</button></div>
             </> : <>
               <div className="stamp-session-ready"><strong>カードをタップして仮置き</strong><span>そのまま指を動かすと位置を調整できます</span></div>
-              <label className="date-field">日付<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+              <label className="date-field">日付<span className="date-input-shell"><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></span></label>
             </>}
           </div>}
         </div>
