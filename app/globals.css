@@ -243,6 +243,7 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
   grid-template-columns: 112px minmax(0, 1fr);
   gap: 8px 12px;
   align-items: center;
+  min-height: 145px;
   padding: 10px;
   border: 1px solid rgba(213, 175, 200, .9);
   border-radius: 16px;
@@ -250,7 +251,7 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
   box-shadow: 0 10px 30px rgba(83, 51, 73, .2);
   backdrop-filter: blur(12px);
 }
-.stamp-session-panel.ready { grid-template-columns: minmax(0, 1fr) minmax(126px, .7fr); }
+.stamp-session-panel.ready { grid-template-columns: minmax(0, 1fr) minmax(126px, .7fr); align-content: center; }
 .stamp-session-ready { display: grid; gap: 2px; min-width: 0; }
 .stamp-session-ready strong { color: var(--berry-dark); font-size: 12px; }
 .stamp-session-ready span { color: var(--muted); font-size: 9px; line-height: 1.4; }
@@ -316,7 +317,7 @@ footer { color: #9b8795; text-align: center; font-size: 10px; padding: 0 16px 24
   .stamp-workbench.open { gap: 5px; padding-block: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-bottom)); }
   .stamp-session-header strong { font-size: 15px; }
   .stamp-session-header-actions button { min-height: 32px; padding-block: 5px; }
-  .stamp-session-panel { padding: 6px 8px; gap-block: 5px; }
+  .stamp-session-panel { min-height: 121px; padding: 6px 8px; gap-block: 5px; }
   .precision-controls { grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(2, 30px); }
   .confirm-actions button { min-height: 36px; }
 }
