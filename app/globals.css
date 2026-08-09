@@ -116,6 +116,67 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
 .page-status strong { font-size: 12px; }
 .page-status span { color: var(--muted); font-size: 10px; }
 
+.stamp-start { display: grid; gap: 5px; margin: 0 0 9px; }
+.stamp-start button {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #d5afc8;
+  border-radius: 13px;
+  color: var(--berry-dark);
+  background: linear-gradient(135deg, #fffafd, #f3dfeb);
+  font-size: 13px;
+  font-weight: 800;
+}
+.stamp-start small { color: var(--muted); font-size: 10px; text-align: center; line-height: 1.45; }
+
+.stamp-workbench.open {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  background:
+    radial-gradient(circle at 10% 0%, rgba(255,255,255,.96), transparent 38%),
+    linear-gradient(180deg, #fbf5f8, #f1e3ec);
+  overscroll-behavior: none;
+}
+.stamp-session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.stamp-session-header > div:first-child { display: grid; flex: 0 0 auto; }
+.stamp-session-header strong { color: var(--berry-dark); font-family: Georgia, "Yu Mincho", serif; font-size: 18px; }
+.stamp-session-header small { color: var(--muted); font-size: 9px; font-weight: 800; }
+.stamp-session-header-actions { display: flex; justify-content: flex-end; gap: 6px; min-width: 0; }
+.stamp-session-header-actions button {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 7px 10px;
+  color: var(--berry-dark);
+  background: rgba(255,255,255,.88);
+  font-size: 11px;
+  font-weight: 800;
+}
+.stamp-card-area { min-height: 0; }
+.stamp-workbench.open .stamp-card-area { display: grid; place-items: center; }
+.stamp-workbench.open .card-stage {
+  width: auto;
+  height: min(100%, var(--session-card-height));
+  max-width: 100%;
+  border-radius: 12px;
+  touch-action: none;
+}
+
 .card-stage {
   position: relative;
   width: 100%;
@@ -124,11 +185,31 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
   overflow: hidden;
   background: #f8eaf2;
   box-shadow: 0 14px 34px rgba(83, 51, 73, .16), 0 2px 8px rgba(83, 51, 73, .08);
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
-  cursor: crosshair;
+  -webkit-user-select: none;
+  cursor: default;
 }
 .card-stage img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.card-stage.selecting { cursor: crosshair; outline: 3px solid rgba(156, 88, 136, .45); outline-offset: 3px; }
+.card-stage.selecting:not(.placing)::before {
+  content: "タップまたはドラッグで仮置き";
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 8px 13px;
+  border-radius: 999px;
+  color: white;
+  background: rgba(74, 40, 66, .82);
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+}
 .card-stage.locked { cursor: default; }
 .card-stage.locked::after {
   content: "閲覧専用";
@@ -157,20 +238,22 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
 .crosshair::before { width: 28px; height: 1px; top: 13px; left: 0; }
 .crosshair::after { width: 1px; height: 28px; left: 13px; top: 0; }
 
-.placement-panel {
+.stamp-session-panel {
   display: grid;
-  grid-template-columns: 84px 112px 1fr;
-  gap: 10px;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px 12px;
   align-items: center;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition: max-height .25s ease, opacity .2s ease, margin .25s ease;
+  padding: 10px;
+  border: 1px solid rgba(213, 175, 200, .9);
+  border-radius: 16px;
+  background: rgba(255, 253, 253, .96);
+  box-shadow: 0 10px 30px rgba(83, 51, 73, .2);
+  backdrop-filter: blur(12px);
 }
-.placement-panel.visible { max-height: 220px; opacity: 1; margin-top: 12px; }
-.zoom-preview { display: flex; flex-direction: column; gap: 4px; align-items: center; color: var(--muted); font-size: 9px; }
-.zoom-preview .draft-heart { width: 62px; }
-.zoom-preview .draft-heart span { font-size: 11px; }
+.stamp-session-panel.ready { grid-template-columns: minmax(0, 1fr) minmax(126px, .7fr); }
+.stamp-session-ready { display: grid; gap: 2px; min-width: 0; }
+.stamp-session-ready strong { color: var(--berry-dark); font-size: 12px; }
+.stamp-session-ready span { color: var(--muted); font-size: 9px; line-height: 1.4; }
 .precision-controls { display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(2, 34px); gap: 3px; justify-content: center; }
 .precision-controls button { border: 1px solid var(--line); background: white; border-radius: 9px; color: var(--berry-dark); font-size: 18px; font-weight: 800; }
 .precision-controls button:first-child { grid-column: 2; }
@@ -221,9 +304,21 @@ footer { color: #9b8795; text-align: center; font-size: 10px; padding: 0 16px 24
 
 @media (max-width: 360px) {
   .mode-badge { display: none; }
-  .placement-panel { grid-template-columns: 70px 108px 1fr; gap: 6px; }
+  .stamp-session-header-actions { gap: 4px; }
+  .stamp-session-header-actions button { padding-inline: 7px; font-size: 10px; }
+  .stamp-session-panel { grid-template-columns: 106px minmax(0, 1fr); gap: 6px; padding: 8px; }
+  .stamp-session-panel.ready { grid-template-columns: minmax(0, 1fr) 122px; }
   .main-actions strong { font-size: 11px; }
   .main-actions button { padding-inline: 9px; }
+}
+
+@media (max-height: 620px) {
+  .stamp-workbench.open { gap: 5px; padding-block: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-bottom)); }
+  .stamp-session-header strong { font-size: 15px; }
+  .stamp-session-header-actions button { min-height: 32px; padding-block: 5px; }
+  .stamp-session-panel { padding: 6px 8px; gap-block: 5px; }
+  .precision-controls { grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(2, 30px); }
+  .confirm-actions button { min-height: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
