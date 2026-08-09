@@ -340,7 +340,7 @@ export default function StampCardApp() {
     if (activeState.stamps.length >= activeConfig.capacity) { setMessage("このカードはいっぱいです。「保存して次のカードへ」を使えます"); return; }
     setDraft(null);
     setSelectingPosition(true);
-    setMessage("連続押印モードです。カードをタップ、またはドラッグして位置を決めてください");
+    setMessage("スタンプモードです。カードをタップして位置を決めてください。ドラッグでも調整できます");
   };
 
   const placeDraftAt = (clientX: number, clientY: number) => {
@@ -374,7 +374,7 @@ export default function StampCardApp() {
     if (draft) return;
     activePointerId.current = null;
     setSelectingPosition(false);
-    setMessage("連続押印を終了しました。このカードだけ保存できます");
+    setMessage("スタンプモードを終了しました。このカードだけ保存できます");
   };
 
   const nudge = (dx: number, dy: number) => setDraft((current) => current && ({ ...current, x: Math.max(0.065, Math.min(0.935, current.x + dx)), y: clampToZones(current.y + dy, activeConfig.zones) }));
@@ -398,7 +398,7 @@ export default function StampCardApp() {
     setHistory((items) => items.slice(0, -1));
     setDirty((items) => items.map((value, index) => index === activePage ? true : value));
     setDraft(null);
-    setMessage(selectingPosition ? "直前のスタンプを戻しました。続けて押印できます" : "ひとつ前の状態に戻しました");
+    setMessage(selectingPosition ? "直前のスタンプを戻しました。続けてスタンプを押せます" : "ひとつ前の状態に戻しました");
   };
 
   const selectPage = (next: number) => {
@@ -482,21 +482,21 @@ export default function StampCardApp() {
         <div className="page-status"><strong>{activePage + 1}枚目</strong><span>{activeConfig.label}・この画像だけ保存できます{dirty[activePage] ? "・未保存" : ""}</span></div>
         <div className="stamp-start">
           <button onClick={beginPositionSelection} disabled={!isAdmin || activeState.stamps.length >= activeConfig.capacity}>
-            ♡ 連続でスタンプを押す
+            ♡ スタンプを押す
           </button>
-          <small>押印中は画面を固定し、タップやドラッグで位置を調整できます</small>
+          <small>スタンプモードでは画面を固定し、タップやドラッグで位置を調整できます</small>
         </div>
-        <div className={`stamp-workbench ${selectingPosition ? "open" : ""}`} role={selectingPosition ? "dialog" : undefined} aria-modal={selectingPosition || undefined} aria-label={selectingPosition ? "連続押印モード" : undefined}>
+        <div className={`stamp-workbench ${selectingPosition ? "open" : ""}`} role={selectingPosition ? "dialog" : undefined} aria-modal={selectingPosition || undefined} aria-label={selectingPosition ? "スタンプモード" : undefined}>
           {selectingPosition && <div className="stamp-session-header">
-            <div><strong>連続押印</strong><small>{activeState.stamps.length} / {activeConfig.capacity}</small></div>
-            <div className="stamp-session-header-actions"><button onClick={undo} disabled={!history.length || Boolean(draft)}>↶ 戻す</button><button onClick={finishStamping} disabled={Boolean(draft)}>{draft ? "仮置きを確定してください" : "押印を終了"}</button></div>
+            <div><strong>スタンプを押す</strong><small>{activeState.stamps.length} / {activeConfig.capacity}</small></div>
+            <div className="stamp-session-header-actions"><button onClick={undo} disabled={!history.length || Boolean(draft)}>↶ 戻す</button><button onClick={finishStamping} disabled={Boolean(draft)}>{draft ? "先に位置を確定してください" : "終了"}</button></div>
           </div>}
           <div className="stamp-card-area">
             <div className={`card-stage ${selectingPosition ? "selecting" : ""} ${draft ? "placing" : ""} ${!isAdmin ? "locked" : ""}`} ref={cardRef}
               style={{ aspectRatio: `${CARD_WIDTH} / ${activeConfig.height}`, "--session-card-height": `calc((100vw - 20px) * ${activeConfig.height / CARD_WIDTH})` } as React.CSSProperties}
               onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={() => { activePointerId.current = null; }}
               role="img" aria-label={selectingPosition ? `${activePage + 1}枚目。タップまたはドラッグでスタンプ位置を調整` : `${activePage + 1}枚目。カード上をスワイプしてスクロールできます`}>
-              {rendered && <img src={rendered} alt={`${activeConfig.label}、${activeState.stamps.length}個押印済み`} draggable={false} />}
+              {rendered && <img src={rendered} alt={`${activeConfig.label}、スタンプ${activeState.stamps.length}個`} draggable={false} />}
               {draft && <><div className="crosshair" style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%` }} aria-hidden="true" /><div className="draft-wrap" style={draftStyle}><DraftHeart date={date} /></div></>}
             </div>
           </div>
@@ -504,9 +504,9 @@ export default function StampCardApp() {
             {draft ? <>
               <div className="precision-controls"><button aria-label="上に少し移動" onClick={() => nudge(0, -0.005)}>↑</button><button aria-label="左に少し移動" onClick={() => nudge(-0.005, 0)}>←</button><button aria-label="右に少し移動" onClick={() => nudge(0.005, 0)}>→</button><button aria-label="下に少し移動" onClick={() => nudge(0, 0.005)}>↓</button></div>
               <label className="date-field">日付<span className="date-input-shell"><input type="date" value={date} onChange={(event) => { setDate(event.target.value); setDraft((value) => value && { ...value, date: event.target.value }); }} /></span></label>
-              <div className="confirm-actions"><button className="secondary" onClick={() => setDraft(null)}>仮置きを消す</button><button className="primary" onClick={commit} disabled={!date}>確定して次へ</button></div>
+              <div className="confirm-actions"><button className="secondary" onClick={() => setDraft(null)}>仮置きを消す</button><button className="primary" onClick={commit} disabled={!date}>この位置で確定</button></div>
             </> : <>
-              <div className="stamp-session-ready"><strong>カードをタップして仮置き</strong><span>そのまま指を動かすと位置を調整できます</span></div>
+              <div className="stamp-session-ready"><strong>カードをタップして位置を決める</strong><span>そのまま指を動かして調整できます</span></div>
               <label className="date-field">日付<span className="date-input-shell"><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></span></label>
             </>}
           </div>}
