@@ -127,6 +127,7 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
   font-size: 13px;
   font-weight: 800;
 }
+.stamp-start .stamp-correction { min-height: 40px; border-color: var(--line); color: var(--muted); background: rgba(255,255,255,.88); font-size: 11px; }
 .stamp-start small { color: var(--muted); font-size: 10px; text-align: center; line-height: 1.45; }
 
 .stamp-workbench.open {
@@ -292,8 +293,6 @@ h1 { margin: 0; font-family: Georgia, "Yu Mincho", serif; font-size: clamp(20px,
   font-weight: 800;
 }
 button:disabled { opacity: .42; cursor: not-allowed; }
-.undo { display: block; margin: 12px auto 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 8px 14px; }
-
 details { margin-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; padding: 12px 3px 0; }
 summary { cursor: pointer; font-weight: 700; }
 details p { line-height: 1.65; margin: 8px 0 0; }

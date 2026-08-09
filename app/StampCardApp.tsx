@@ -374,7 +374,7 @@ export default function StampCardApp() {
     if (draft) return;
     activePointerId.current = null;
     setSelectingPosition(false);
-    setMessage("スタンプモードを終了しました。このカードだけ保存できます");
+    setMessage(history.length ? "スタンプモードを終了しました。必要なら「最後のスタンプを取り消す」から修正できます" : "スタンプモードを終了しました。このカードだけ保存できます");
   };
 
   const nudge = (dx: number, dy: number) => setDraft((current) => current && ({ ...current, x: Math.max(0.065, Math.min(0.935, current.x + dx)), y: clampToZones(current.y + dy, activeConfig.zones) }));
@@ -399,6 +399,12 @@ export default function StampCardApp() {
     setDirty((items) => items.map((value, index) => index === activePage ? true : value));
     setDraft(null);
     setMessage(selectingPosition ? "直前のスタンプを戻しました。続けてスタンプを押せます" : "ひとつ前の状態に戻しました");
+  };
+
+  const undoLastStamp = () => {
+    if (!history.length || !confirm("最後に確定したスタンプを取り消しますか？")) return;
+    undo();
+    setMessage("最後のスタンプを取り消しました。押し直す場合は「スタンプを押す」を選んでください");
   };
 
   const selectPage = (next: number) => {
@@ -484,6 +490,7 @@ export default function StampCardApp() {
           <button onClick={beginPositionSelection} disabled={!isAdmin || activeState.stamps.length >= activeConfig.capacity}>
             ♡ スタンプを押す
           </button>
+          {Boolean(history.length) && <button className="stamp-correction" onClick={undoLastStamp}>↶ 最後のスタンプを取り消す</button>}
           <small>スタンプモードでは画面を固定し、タップやドラッグで位置を調整できます</small>
         </div>
         <div className={`stamp-workbench ${selectingPosition ? "open" : ""}`} role={selectingPosition ? "dialog" : undefined} aria-modal={selectingPosition || undefined} aria-label={selectingPosition ? "スタンプモード" : undefined}>
@@ -517,7 +524,6 @@ export default function StampCardApp() {
           <button className="save" onClick={() => saveOrShare(false)} disabled={busy}><span className="action-icon">↓</span><span><strong>この1枚を保存・共有</strong><small>このカード専用QR付きPNG</small></span></button>
         </div>
         {activePage < PAGES.length - 1 && <button className="save-next" onClick={() => saveOrShare(true)} disabled={busy}>このカードを保存して、次のカードへ →</button>}
-        <button className="undo" onClick={undo} disabled={!history.length}>↶ ひとつ戻す</button>
         <details><summary>6枚の運用とQRについて</summary><p>6枚は独立しています。保存画像はカード本体とQRだけのシンプルな構成です。QRには、その1枚の種類・名前・スタンプ位置・日付だけが入り、画像を読み込むと対応するカードが自動で開きます。</p></details>
       </section>
     </main>
